@@ -13,7 +13,7 @@
 
 . *Build on basics of Kubernetes CLI* Explore additional developer functionality with core Kubernetes constructs such as ReplicaSets, Services, Deployments and DaemonSets.
 
-== Lets get started with our first goal of getting a local development environment up and running on a mac
+== Setup Local Development Environment
 
 We are going to use homebrew to simplify the installation of related software needed to get a Kubernetes developement environment setup on the OSX operating system.
 
