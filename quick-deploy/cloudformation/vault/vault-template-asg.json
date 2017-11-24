@@ -20,7 +20,7 @@
       "Default": "1", 
       "Description": "Number of instances to launch in your ECS cluster."
     }, 
-    "EC2VaultInstanceProfile": {
+    "EC2InstanceProfile": {
             "Type": "String",
             "Default": "ecsInstanceRole",
             "Description": "This field is optional"
@@ -123,7 +123,7 @@
     }
   }, 
   "Conditions" : {
-    "IAMrole" : {"Fn::Equals" : [{"Ref" : "EC2VaultInstanceProfile"}, "ecsInstanceRole"]
+    "IAMrole" : {"Fn::Equals" : [{"Ref" : "EC2InstanceProfile"}, "ecsInstanceRole"]
     },
     "VPC": {"Fn::Equals": [{"Ref": "VPCID"}, ""]
     },
@@ -336,7 +336,7 @@
         "IamInstanceProfile": {
           "Fn::If" : [
         "IAMrole",
-         {"Ref" : "EC2VaultInstanceProfile"},
+         {"Ref" : "EC2InstanceProfile"},
          {"Ref" : "AWS::NoValue"}
          ]
         },
