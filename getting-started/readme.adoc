@@ -1,178 +1,14 @@
-= Kubernetes - Setup Development Environment and First Steps
+= Kubernetes - First Steps with the Kubernetes CLI
 :icons:
 :linkcss:
 :imagesdir: ../images
 :toc:
 
-A Kubernetes cluster can be created on your laptop, VM, cloud provider or a rack of bare metal servers. For development purposes, it's easiest to start with a one-node cluster using https://github.com/kubernetes/minikube[Minikube]. Hosted solutions or cloud-based solutions provide the scalability and higher availability for production purposes. A complete list of solutions to create a Kubernetes cluster is explained at http://kubernetes.io/docs/getting-started-guides/.
-
-This section will explain how to create and shutdown a development Kubernetes cluster using Minikube. The next section will show how to create a highly available cluster on AWS using https://github.com/kubernetes/kops[kops], as explained in the link:../cluster-install[cluster install] section.
-
-== Download and Install
-
-Minikube runs a single-node Kubernetes cluster inside a VM on your laptop. This allows users to easily try out Kubernetes on your local machine. Minikube packages and configures a Linux VM, the container runtime, and all Kubernetes components, optimized for local development.
-
-Complete installation instructions are available at https://github.com/kubernetes/minikube. Here are quick instructions:
-
-=== Setup on macOS
-
-Provision and install a local Kubernetes cluster on a Mac OS via https://brew.sh/[homebrew].
-
-. Install VirtualBox
-
-    brew cask install virtualbox
-
-. Install minikube
-
-    brew cask install minikube
-+
-If `minikube` has already been installed earlier, then you can update the install using the following command:
-+
-    brew cask reinstall minikube
-+
-If you receive this error after `brew cask install minikube`:
-+
-    ==> Installing Cask minikube
-    Error: It seems there is already a Binary at '/usr/local/bin/minikube'; not linking.
-+
-Run this command:
-+
-    $ sudo cp ~/Library/Caches/Homebrew/Cask/minikube--0.23.0 /usr/local/bin/minikube
-+
-Verify the version:
-+
-    $ minikube version
-    minikube version: v0.23.0
-+
-. Install Kubectl CLI
-
-    brew install kubernetes-cli
-+
-If you already have Kubectl CLI installed, then you just need to update it:
-+
-    brew upgrade kubernetes-cli
-
-=== Setup on Windows
-
-. Download and install https://www.virtualbox.org/wiki/Downloads[VirtualBox].
-. Download the https://storage.googleapis.com/minikube/releases/latest/minikube-windows-amd64.exe[minikube-windows-amd64.exe] file, and rename it to `minikube.exe`.
-+
-Verify the version:
-+
-    $ minikube version
-    minikube version: v0.23.0
-+
-. Download kubectl CLI:
-+
-    curl -LO https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.goo \
-    gleapis.com/kubernetes-release/release/stable.txt)/bin/windows/amd64/kubectl.exe
-
-Latest instructions are also available at https://kubernetes.io/docs/tasks/tools/install-kubectl/#before-you-begin.
-
-=== Setup on Linux
-
-. Download and install https://www.virtualbox.org/wiki/Downloads[VirtualBox].
-. Install minikube:
-+
-    curl -Lo minikube https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 && chmod +x minikube && sudo mv minikube /usr/local/bin/
-+
-Verify the version:
-+
-    $ minikube version
-    minikube version: v0.23.0
-+
-. Install or Upgrade Kubectl CLI:
-+
-    curl -LO https://storage.googleapis.com/kubernetes-release/release/$(curl -s https://storage.googleapis.com/kubernetes-release/release/stable.txt)/bin/linux/amd64/kubectl
-    chmod +x kubectl && sudo mv kubectl /usr/local/bin/
-
-
-=== Setup on EC2 (if you do not virtualbox on your laptop)
-
-. Launch an EC2 (at least 4GB Memory) with an "Ubuntu Server 16.04 LTS (HVM)" AMI, make sure you have a public IP and can SSH into this instance.
-. SSH into the EC2 (the port forwarding is for the minikube dashboard):
-+
-    ssh -L30000:localhost:30000 ubuntu@<IP Address of EC2>
-+
-
-. Install docker
-+
-    sudo -i
-    apt-get update -y &&  apt-get install -y docker.io
-+
-
-. Install minikube:
-+
-    curl -Lo minikube https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 && chmod +x minikube && sudo mv minikube /usr/local/bin/
-+
-
-Verify the version:
-+
-    $ minikube version
-    minikube version: v0.23.0
-+
-. Install or Upgrade Kubectl CLI:
-+
-    curl -Lo kubectl https://storage.googleapis.com/kubernetes-release/release/v1.8.0/bin/linux/amd64/kubectl && chmod +x kubectl && sudo mv kubectl /usr/local/bin/
-+
-
-. Add kubectl autocompletion to your current shell
-+
-    source <(kubectl completion bash)
-
-== Start Kubernetes cluster
-
-We are using the VirtualBox driver which is the default selection for minikube. If you would prefer you can use an alternate supported component (xhyve driver or VMware Fusion) using the `--vm-driver=xxx` flag.
-
-Start a single-node Kubernetes cluster on your local machine:
-
-```
-    minikube start
-```
-
-if you have installed minikube on a EC2, start it with the --vm-driver=none flag
-
-```
-    minikube start --vm-driver=none
-```
-
-The first start of minikube will download the ISO file and then start the cluster. It shows the following output:
-
-```
-$ minikube start
-Starting local Kubernetes v1.8.0 cluster...
-Starting VM...
-Downloading Minikube ISO
- 140.01 MB / 140.01 MB [============================================] 100.00% 0s
-Getting VM IP address...
-Moving files into cluster...
-Downloading localkube binary
- 148.56 MB / 148.56 MB [============================================] 100.00% 0s
-Setting up certs...
-Connecting to cluster...
-Setting up kubeconfig...
-Starting cluster components...
-Kubectl is now configured to use the cluster.
-```
-
-Now you can start to develop and test your application.
-
-=== Check status
-
-Check the status of minikube to get the status of your local Kubernetes cluster:
-
-```
-$ minikube status
-minikube: Running
-cluster: Running
-kubectl: Correctly Configured: pointing to minikube-vm at 192.168.99.100
-```
-
-Kubectl CLI is configured to talk to this cluster.
+Before starting this section, please have created  a highly available cluster on AWS using https://github.com/kubernetes/kops[kops], as explained here: link:../cluster-install[cluster install] section.
 
 == Kubernetes basic commands
 
-Now that we have a local cluster up and running we can start issuing some basic commands and deploy some simple resources.
+Now that we have a cluster up and running we can start issuing some basic commands and deploy some simple resources.
 
 In this part we will familiarize ourselves with the `kubectl` CLI tool and basic Kubernetes commands. We will first deploy a basic NGINX pod and execute some commands to help developers gain comfort with the Kubernetes environment from an end-user perspective. This helps get developers up and running taking advantage of the Kubernetes application deployment capabilities without having to worry about the infrastructure related complexities.
 
@@ -187,7 +23,7 @@ This command will show all the nodes available in your kubernetes cluster:
 It shows the output as:
 
   NAME       STATUS    ROLES     AGE       VERSION
-  minikube   Ready     <none>    46m       v1.8.0
+
 
 === Create your first pod
 
@@ -299,16 +135,6 @@ Where `<pod-name>` is the pod name of your NGINX pod. This will expose the pod a
 
 === View service webpage
 
-This minikube command will display the service for you in a web page:
-
-    minikube service web
-
-This opened a browser with an IP address and the port that the service was exposed on. It looks like as shown:
-
-image::nginx-welcome-page.png[]
-
-This is a convenient feature of minikube. But what if you wanted to find this information yourself?
-
 You can view the IP address of a node in your cluster with these steps, first find all of the nodes in your cluster:
 
     kubectl get nodes
@@ -413,14 +239,6 @@ The host and the port are the exact same values where minikube opened the servic
 
 Kubernetes dashboard is a general purpose, web-based UI for Kubernetes clusters. It provides an overview of applications running on the cluster, as well as the ability to create or modify individual Kubernetes resources and workloads, such as replica sets, jobs, services, and pods. The dashboard can be used to manage the cluster as well.
 
-Kubernetes dashboard with minikube can be easily viewed using the following command ( Do not run this if you have minikube on EC2, instead just point your browser to http://127.0.0.1:30000):
-
-    minikube dashboard
-
-It looks like this:
-
-image::minikube-dashboard.png[]
-
 Look around the dashboard and become familiar with some of the Kubernetes terminology. This will be explained in the subsequent chapters.
 
 
@@ -430,15 +248,3 @@ Delete the Kubernetes resources created so far:
 
     kubectl delete svc/web deployment/nginx
 
-
-=== Shutdown cluster
-
-The cluster can be shutdown using the following command:
-
-    $ minikube stop
-    Stopping local Kubernetes cluster...
-    Machine stopped.
-
-== Create a multi-node cluster on AWS
-
-Though some of the exercises that follow would work on Minikube, let's create a multi-node Kubernetes cluster on AWS as explained in link:../cluster-install[Install Kubernetes cluster using kops].
